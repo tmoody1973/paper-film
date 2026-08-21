@@ -5,7 +5,9 @@ from pathlib import Path
 
 def _run(args): subprocess.run(args, check=True)
 
-def assemble(work: Path, size=(1920, 1080), captions_on=True) -> Path:
+LEAD = 1.5  # seconds of picture before the voice and caption start in each beat
+
+def assemble(work: Path, size=(1920, 1080), captions_on=True, lead: float = LEAD) -> Path:
     plan = json.load(open(work / "plan.json"))
     W, H = size
     n = len(plan["beats"])
@@ -22,8 +24,9 @@ def assemble(work: Path, size=(1920, 1080), captions_on=True) -> Path:
             if not p.exists():
                 continue
             inputs += ["-i", str(p)]
+            cap_start = b["start"] + lead
             end = b["start"] + b["clip_seconds"]
-            fc.append(f"[{vlabel}][{idx}:v]overlay=0:0:enable='between(t,{b['start']},{end})'[vo{i}]")
+            fc.append(f"[{vlabel}][{idx}:v]overlay=0:0:enable='between(t,{cap_start},{end})'[vo{i}]")
             vlabel = f"vo{i}"; idx += 1
     alabels = []
     for i, b in enumerate(plan["beats"]):
@@ -31,7 +34,7 @@ def assemble(work: Path, size=(1920, 1080), captions_on=True) -> Path:
         if not p.exists():
             continue
         inputs += ["-i", str(p)]
-        ms = int(b["start"] * 1000)
+        ms = int((b["start"] + lead) * 1000)
         fc.append(f"[{idx}:a]adelay={ms}|{ms}[na{i}]"); alabels.append(f"[na{i}]"); idx += 1
     music = work / "music.mp3"
     if music.exists():
