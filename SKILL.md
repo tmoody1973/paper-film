@@ -30,20 +30,20 @@ Use `references/interview.md`. One question per message. Stop when all five are 
 
 Print a table: beat, seconds, one-line action, narration line. Then the cost:
 - video: `video_credits` from `plan.json`
-- music: `higgsfield generate cost seed_audio --prompt "x" --duration <total_seconds>`
+- music: `higgsfield generate cost seed_audio --prompt "x"` (about 0.1 credits; the model has no duration flag)
 - narration: `characters` from `plan.json` (ElevenLabs characters)
 
 Ask: generate, edit a beat, or stop.
 
 ## 4. Narration
 
-For each beat, call the ElevenLabs MCP tool `text_to_speech` with the narration line and the user's default voice from their local ElevenLabs config. Save as `narration/NN.mp3` (NN = two-digit beat id). Measure each with `ffprobe -v error -show_entries format=duration -of csv=p=0 narration/NN.mp3`. Put the real seconds into `script.json` and re-run `plan.py`. If any clip length changed, say so in one line.
+For each beat, call the ElevenLabs MCP tool `text_to_speech` with the narration line and the user's default voice from their local ElevenLabs config. Pass `output_directory=<work>/narration`. The tool names files `tts_<first-words>_<timestamp>.mp3`; rename each to `narration/NN.mp3` (NN = two-digit beat id) right after the call, before the next one. Measure each with `ffprobe -v error -show_entries format=duration -of csv=p=0 narration/NN.mp3`. Put the real seconds into `script.json` and re-run `plan.py`. If any clip length changed, say so in one line.
 
 ## 5. Video, one beat at a time
 
 Build each prompt per `references/prompt-rules.md`: `references/style-block.md` verbatim, then the beat.
 
-- Beat 1: `higgsfield generate create minimax_h3 --prompt "<prompt>" --duration <clip_seconds> --aspect_ratio 16:9 --wait --json`. Download the result URL to `beats/01.mp4`.
+- Beat 1: `higgsfield generate create minimax_h3 --prompt "<prompt>" --duration <clip_seconds> --aspect_ratio 16:9 --wait --wait-timeout 15m --json > beats/01.json`. The job JSON has a `result_url` key (the array's first element when `--json` returns a list). `curl -sL <result_url> -o beats/01.mp4`. Clips take 3 to 6 minutes each.
 - Beat N>1: `SKILL_DIR/scripts/last_frame.sh beats/<N-1>.mp4 beats/<N-1>_last.png`, then the same command plus `--start-image beats/<N-1>_last.png`. Never add `--image`, `--video`, or `--audio` with `--start-image`.
 - On failure: retry once with the same command. Then stop and ask.
 - Say one short line per beat as it finishes ("Beat 3 of 5 done"). No job IDs.
@@ -54,7 +54,7 @@ Grab the last frame of every beat with `last_frame.sh`, tile them in one row wit
 
 ## 7. Music
 
-`higgsfield generate create seed_audio --prompt "<mood> music box, soft paper rustle, theatrical, no vocals" --duration <total_seconds> --wait --json`. Save as `music.mp3`. If it fails, continue without music and say so in one line.
+`higgsfield generate create seed_audio --prompt "<mood> music box, soft paper rustle, theatrical, no vocals, <total_seconds> seconds" --format mp3 --wait --json > music.json`, then `curl -sL <result_url> -o music.mp3`. The model has no duration flag; put the length in the prompt. The assembler trims it to the film length. If it fails, continue without music and say so in one line.
 
 ## 8. Assemble and deliver
 

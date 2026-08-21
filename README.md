@@ -27,6 +27,10 @@ Then say "make a paper-cut film" in Claude Code.
 
 Video is 4 Higgsfield credits per second of film (checked 2026-08-20). A 30-second film is about 120 credits for video plus a small music charge and about 1,000 ElevenLabs characters. The skill shows the number before it spends anything.
 
+## Dry run, 2026-08-20
+
+"A paper fox finds a lantern in a dark forest and carries it home." Two beats, 14 seconds. Video 56 credits, music 0.1 credits, 137 ElevenLabs characters. Each clip took 3 to 6 minutes. Beat 2 started from beat 1's last frame and kept the same fox, set, and lighting; the fox picked up the lantern and exited as written. Style held: cardboard trees, torn-paper moon, jointed paper fox.
+
 ## Limits in v1
 
 No per-beat sound effects. One visual style (paper-cut). Captions are timed per line, not per word. Vertical output is one flag away but untested. Regenerating an early beat means redoing the beats after it, because each one starts from the previous frame.
